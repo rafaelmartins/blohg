@@ -143,7 +143,7 @@ asd
     print os.path
 
 ''', 3)
-        self.assertIn('class="lineno">3', content['fragment'])
+        self.assertIn('class="linenos">3', content['fragment'])
         self.assertIn('import', content['fragment'])
 
 

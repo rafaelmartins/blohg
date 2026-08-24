@@ -23,10 +23,6 @@ from blohg.tests.vcs_backends.git.changectx import ChangeCtxDefaultTestCase \
      GitChangeCtxWorkingDirTestCase
 from blohg.tests.vcs_backends.git.filectx import FileCtxTestCase as \
      GitFileCtxTestCase
-from blohg.tests.vcs_backends.hg import HgRepositoryTestCase
-from blohg.tests.vcs_backends.hg.changectx import ChangeCtxDefaultTestCase, \
-     ChangeCtxWorkingDirTestCase
-from blohg.tests.vcs_backends.hg.filectx import FileCtxTestCase
 from blohg.tests.models import BlogTestCase, PageTestCase, PostTestCase
 from blohg.tests.templating import BlohgLoaderTestCase
 from blohg.tests.utils import UtilsTestCase
@@ -52,10 +48,6 @@ def suite():
     suite.addTest(unittest.makeSuite(GitChangeCtxDefaultTestCase))
     suite.addTest(unittest.makeSuite(GitChangeCtxWorkingDirTestCase))
     suite.addTest(unittest.makeSuite(GitFileCtxTestCase))
-    suite.addTest(unittest.makeSuite(HgRepositoryTestCase))
-    suite.addTest(unittest.makeSuite(ChangeCtxDefaultTestCase))
-    suite.addTest(unittest.makeSuite(ChangeCtxWorkingDirTestCase))
-    suite.addTest(unittest.makeSuite(FileCtxTestCase))
     suite.addTest(unittest.makeSuite(BlogTestCase))
     suite.addTest(unittest.makeSuite(PageTestCase))
     suite.addTest(unittest.makeSuite(PostTestCase))

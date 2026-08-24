@@ -11,9 +11,8 @@
 
 import os
 import time
-from flask.helpers import locked_cached_property
-from pygit2 import GIT_OBJ_BLOB, GIT_SORT_REVERSE, GIT_SORT_TIME, \
-    GIT_SORT_TOPOLOGICAL
+from functools import cached_property
+from pygit2.enums import ObjectType, SortMode
 
 from blohg.vcs import FileCtx as _FileCtx
 
@@ -27,14 +26,14 @@ class FileCtx(_FileCtx):
         self._path = path
         self._use_index = use_index
         try:
-            oid = self._changectx.oid
+            oid = self._changectx.id
         except AttributeError:
             oid = self._changectx.target
         self._ctx = self.get_fileobj_from_basetree(
             self._repo[oid].tree, self._path)
-        if not self._ctx or self._ctx.type != GIT_OBJ_BLOB or use_index:
+        if not self._ctx or self._ctx.type != ObjectType.BLOB or use_index:
             try:
-                self._ctx = self._repo[self._repo.index[self._path].oid]
+                self._ctx = self._repo[self._repo.index[self._path].id]
             except:
                 raise RuntimeError('Invalid file: %s' % self._path)
 
@@ -42,26 +41,26 @@ class FileCtx(_FileCtx):
         tree = [basetree]
         for piece in path.split('/'):
             try:
-                tree.append(self._repo[tree.pop()[piece].oid])
+                tree.append(self._repo[tree.pop()[piece].id])
             except KeyError:
                 return None
         return tree.pop()
 
-    @locked_cached_property
+    @cached_property
     def _first_changeset(self):
         try:
             ref = self._repo.lookup_reference('refs/heads/master')
         except Exception:
             raise RuntimeError('Branch "master" not found!')
         for commit in self._repo.walk(ref.target,
-                                      GIT_SORT_TOPOLOGICAL |
-                                      GIT_SORT_TIME |
-                                      GIT_SORT_REVERSE):
+                                      SortMode.TOPOLOGICAL |
+                                      SortMode.TIME |
+                                      SortMode.REVERSE):
             obj = self.get_fileobj_from_basetree(commit.tree, self._path)
             if obj is not None:
                 return commit
 
-    @locked_cached_property
+    @cached_property
     def _last_changeset(self):
         try:
             ref = self._repo.lookup_reference('refs/heads/master')
@@ -69,8 +68,8 @@ class FileCtx(_FileCtx):
             return
         head = ref.peel()
         for commit in self._repo.walk(ref.target,
-                                      GIT_SORT_TOPOLOGICAL |
-                                      GIT_SORT_TIME):
+                                      SortMode.TOPOLOGICAL |
+                                      SortMode.TIME):
             diff = self._repo.diff(head, commit)
             for patch in diff:
                 try:
@@ -81,12 +80,12 @@ class FileCtx(_FileCtx):
                     return head
             head = commit
 
-    @locked_cached_property
+    @cached_property
     def path(self):
         """UTF-8 encoded file path, relative to the repository root."""
         return self._path
 
-    @locked_cached_property
+    @cached_property
     def data(self):
         """Raw data of the file."""
         # This hack avoids 'git add'ing files after every edit.
@@ -98,12 +97,12 @@ class FileCtx(_FileCtx):
                     return fp.read()
         return self._ctx.data
 
-    @locked_cached_property
+    @cached_property
     def content(self):
         """UTF-8 encoded content of the file."""
         return self.data.decode('utf-8')
 
-    @locked_cached_property
+    @cached_property
     def date(self):
         """Unix timestamp of the creation date of the file (date of the first
         commit).
@@ -114,16 +113,16 @@ class FileCtx(_FileCtx):
             date = time.time()
         return int(date)
 
-    @locked_cached_property
+    @cached_property
     def mdate(self):
         """Unix timestamp of the last modification date of the file (date of
         the most recent commit).
         """
         if self._last_changeset and \
-           self._last_changeset.oid != self._first_changeset.oid:
+           self._last_changeset.id != self._first_changeset.id:
             return int(self._last_changeset.author.time)
 
-    @locked_cached_property
+    @cached_property
     def author(self):
         """The creator of the file (commiter of the first revision of the
         file)."""

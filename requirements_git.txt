@@ -1,2 +1,0 @@
-pygit2>=0.24.0
--r requirements.txt

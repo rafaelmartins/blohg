@@ -9,12 +9,12 @@
     :license: GPL-2, see LICENSE for more details.
 """
 
-from docutils.nodes import General, Element, Invisible, Special
+from docutils.nodes import General, Element, Invisible
 
 
 class iframe_flash_video(General, Element):
     pass
 
 
-class opengraph_image(Special, Invisible, Element):
+class opengraph_image(Invisible, Element):
     pass
