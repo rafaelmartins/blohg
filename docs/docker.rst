@@ -47,6 +47,41 @@ working directory. Push new commits to that repository (e.g. with
    to account for this -- only mount repositories you trust.
 
 
+Running blohg CLI commands
+----------------------------
+
+The ``blohg`` CLI (:program:`blohg initrepo`, :program:`blohg freeze`,
+:program:`blohg runserver`, ...) is installed in the image, on ``PATH``.
+Override the default command to run it instead of serving::
+
+    # initrepo into a mounted, empty dir
+    $ docker run --rm --user "$(id -u):$(id -g)" \
+        -v /path/to/my_blohg:/repo -w /repo \
+        rmcampos/blohg:latest blohg initrepo --repo-path /repo
+
+    # freeze to static files
+    $ docker run --rm --user "$(id -u):$(id -g)" \
+        -v /path/to/my_blohg:/repo -w /repo \
+        rmcampos/blohg:latest blohg freeze --repo-path /repo
+
+    # dev server, with live reload
+    $ docker run --rm -p 5000:5000 -v /path/to/my_blohg:/repo \
+        rmcampos/blohg:latest blohg runserver --repo-path /repo --host 0.0.0.0
+
+.. note::
+
+   The image runs as a non-root ``blohg`` user by default. Commands that
+   write into the mounted repository (``initrepo``, ``freeze``) need
+   ``--user "$(id -u):$(id -g)"`` so the container writes as your host
+   user, or they'll fail with ``Permission denied``. Read-only commands
+   (``runserver`` against an already-committed repo) don't need it.
+
+   The ownership-check bypass described above only applies to the
+   gunicorn serving path (``docker/wsgi.py``); plain CLI commands go
+   through libgit2's normal ownership check, so mount repositories owned
+   by the UID you run the container as.
+
+
 Configuration
 ---------------
 

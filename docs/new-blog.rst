@@ -134,8 +134,9 @@ These are the built-in configuration options for the ``config.yaml`` file:
 +----------------------+---------------------------------------------------+-------------------------+
 | RST_HEADER_LEVEL     | reStructuredText header level                     | ``3``                   |
 +----------------------+---------------------------------------------------+-------------------------+
-| THEME                | Defines ``Dark`` or ``Light`` for the main style  | ``Light``               |
-|                      | template.                                         |                         |
+| THEME                | Defines ``Dark`` or ``Light`` as the default style| ``Light``               |
+|                      | for first-time visitors. A toggle button lets     |                         |
+|                      | visitors override it (stored in their browser).   |                         |
 +----------------------+---------------------------------------------------+-------------------------+
 
 The default values are used if the given configuration key is ommited (or
