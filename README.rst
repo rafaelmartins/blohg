@@ -26,6 +26,12 @@ Requirements
 Installation
 ============
 
+.. warning::
+
+   The version published on PyPI is not the latest. Install from source
+   (Git) to get current fixes and the Git-only engine described in this
+   README.
+
 From PyPI::
 
     $ pip install blohg
