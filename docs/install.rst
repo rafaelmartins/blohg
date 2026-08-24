@@ -5,10 +5,9 @@ Installing blohg
 
 This section will guide you through the alternatives for setting up blohg in
 your operating system. blohg is currently tested on Linux_ and Windows_,
-but should works in any operating system where Flask_ and Mercurial_ (and/or
-Git_) run properly.
+but should works in any operating system where Flask_ and Git_ run properly.
 
-blohg works on Python >= 3.6.
+blohg works on Python >= 3.10.
 
 blohg is available at the *Python Package Index* (PyPI_):
 
@@ -17,22 +16,8 @@ http://pypi.python.org/pypi/blohg
 .. _Linux: http://kernel.org/
 .. _Windows: http://windows.microsoft.com/
 .. _Flask: http://flask.pocoo.org/
-.. _Mercurial: http://mercurial.selenic.com/
 .. _Git: http://git-scm.com/
 .. _PyPI: http://pypi.python.org/
-
-.. warning::
-
-   Before installing blohg manually or using ``pip``, make sure that you have
-   a C compiler and the usual build tools (e.g the ``build-essential`` package
-   for Debian/Ubuntu) installed. You can work around these dependencies if you
-   need (e.g when running Windows), installing Mercurial with ``--pure``
-   argument, running the following command inside of a directory with the
-   Mercurial sources::
-
-       # python setup.py --pure install
-
-   There's no way to install Git bindings without a compiler, unfortunately.
 
 .. warning::
 
@@ -45,7 +30,7 @@ Manually
 
 Download the latest tarball from PyPI_, extract it and run::
 
-    # python setup.py install
+    # pip install .
 
 
 Using ``pip``
@@ -55,12 +40,11 @@ To install blohg using ``pip``, type::
 
     # pip install blohg
 
-If you want to use Git_ repositories, install a recent version of libgit2_
-(yeah, setuptools/distutils don't know how to handle non-python dependencies.
-see the official documentation for instructions about how to install it on
-your operating system), and type::
-
-    # pip install blohg[git]
+This installs a recent version of libgit2_ as part of pygit2's own
+dependencies (yeah, packaging tools don't always handle non-python
+dependencies smoothly; see the official documentation for instructions about
+how to install it on your operating system if it doesn't come with a
+prebuilt wheel for your platform).
 
 .. _libgit2: http://libgit2.github.com/
 
@@ -78,4 +62,3 @@ There's a Gentoo_ ebuild available in the main tree. Install it using::
     # emerge -av www-apps/blohg
 
 .. _Gentoo: http://www.gentoo.org/
-

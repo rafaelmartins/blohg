@@ -10,8 +10,9 @@
 """
 
 import time
-from flask.helpers import locked_cached_property
-from pygit2 import Repository, GIT_OBJ_BLOB, GIT_OBJ_TREE
+from functools import cached_property
+from pygit2 import Repository
+from pygit2.enums import ObjectType
 from zlib import adler32
 
 from blohg.vcs_backends.git.filectx import FileCtx
@@ -29,15 +30,15 @@ class ChangeCtxDefault(ChangeCtx):
         self._repo = Repository(self._repo_path)
         self._ctx = self._repo[self.revision_id]
 
-    @locked_cached_property
+    @cached_property
     def files(self):
         def r(_files, repo, tree, prefix=None):
             for entry in tree:
-                obj = repo[entry.oid]
+                obj = repo[entry.id]
                 filename = prefix and (prefix + '/' + entry.name) or entry.name
-                if obj.type == GIT_OBJ_TREE:
+                if obj.type == ObjectType.TREE:
                     r(_files, repo, obj, filename)
-                elif obj.type == GIT_OBJ_BLOB:
+                elif obj.type == ObjectType.BLOB:
                     _files.append(filename)
                 else:
                     raise RuntimeError('Invalid object: %s' % filename)
@@ -45,7 +46,7 @@ class ChangeCtxDefault(ChangeCtx):
         r(f, self._repo, self._ctx.tree)
         return sorted(f)
 
-    @locked_cached_property
+    @cached_property
     def revision_id(self):
         """This property should be cached because the lookup_reference method
         reloads itself.
@@ -68,7 +69,7 @@ class ChangeCtxDefault(ChangeCtx):
             ref = self._repo.lookup_reference('refs/heads/master')
         except Exception:
             raise RuntimeError('Branch "master" not found!')
-        return filectx._changectx.oid != ref.target
+        return filectx._changectx.id != ref.target
 
     def published(self, date, now):
         return date <= now
@@ -89,7 +90,7 @@ class ChangeCtxWorkingDir(ChangeCtxDefault):
     from the class :class:`ChangeCtxBase`.
     """
 
-    @locked_cached_property
+    @cached_property
     def revision_id(self):
         if self._repo.workdir is None:
             raise RuntimeError('Bare repositories should be deployed with '
@@ -100,7 +101,7 @@ class ChangeCtxWorkingDir(ChangeCtxDefault):
             raise RuntimeError('HEAD reference not found! Please do your '
                                'first commit.')
 
-    @locked_cached_property
+    @cached_property
     def files(self):
         return [entry.path for entry in self._repo.index]
 

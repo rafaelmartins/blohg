@@ -14,7 +14,6 @@ from pygit2 import init_repository
 from shutil import rmtree
 from tempfile import mkdtemp
 
-from blohg.vcs_backends.hg import HgRepository
 from blohg.vcs_backends.git import GitRepository
 from blohg.vcs import load_repo
 
@@ -29,11 +28,6 @@ class LoadRepoTestCase(unittest.TestCase):
             rmtree(self.repo_path)
         except:
             pass
-
-    def test_load_hg_repository(self):
-        HgRepository.create_repo(self.repo_path)
-        repo = load_repo(self.repo_path)
-        self.assertTrue(isinstance(repo, HgRepository))
 
     def test_load_git_repository(self):
         GitRepository.create_repo(self.repo_path)

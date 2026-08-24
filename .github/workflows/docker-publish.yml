@@ -1,0 +1,29 @@
+name: Publish Docker image
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - docker/**
+      - blohg/**
+      - pyproject.toml
+      - share/**
+      - .github/workflows/docker-publish.yml
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build and push
+        env:
+          DOCKER_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          EXTRA_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: scripts/docker-publish.sh rmcampos/blohg - "$EXTRA_TAG"

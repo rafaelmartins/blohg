@@ -13,9 +13,9 @@ import functools
 import re
 
 from datetime import datetime
-from flask.helpers import locked_cached_property
+from functools import cached_property
 from time import time
-from jinja2 import Markup
+from markupsafe import Markup
 
 from blohg.rst_parser import parser
 from blohg.utils import parse_date
@@ -41,19 +41,19 @@ class Page(object):
         for i in re_metadata.finditer(self._filectx.content):
             self._vars[i.group(1).strip()] = i.group(2).strip()
 
-    @locked_cached_property
+    @cached_property
     def parsed_source(self):
         return parser(self.full, self._rst_header_level,
                       ':repo:%s' % self.path)
 
-    @locked_cached_property
+    @cached_property
     def parsed_abstract(self):
         if not self.read_more:
             return self.parsed_source
         return parser(self.abstract, self._rst_header_level,
                       ':repo:%s' % self.path)
 
-    @locked_cached_property
+    @cached_property
     def author(self):
         # get the author name/email from the 'author' variable or from the
         # commiter of this content to the repository.
@@ -68,44 +68,44 @@ class Page(object):
         author_dict.update(rv.groupdict())
         return author_dict
 
-    @locked_cached_property
+    @cached_property
     def title(self):
         return self._vars.get('title', self.parsed_source['title'])
 
-    @locked_cached_property
+    @cached_property
     def description(self):
         return self._vars.get('description',
                               self.parsed_source['first_paragraph_as_text'])
 
-    @locked_cached_property
+    @cached_property
     def images(self):
         return self.parsed_source.get('images', [])
 
-    @locked_cached_property
+    @cached_property
     def flash_videos(self):
         return self.parsed_source.get('flash_videos', [])
 
-    @locked_cached_property
+    @cached_property
     def author_name(self):
         return self.author.get('name')
 
-    @locked_cached_property
+    @cached_property
     def author_email(self):
         return self.author.get('email')
 
-    @locked_cached_property
+    @cached_property
     def path(self):
         return self._filectx.path
 
-    @locked_cached_property
+    @cached_property
     def _slug_offset_init(self):
         return len(self._content_dir) + 1
 
-    @locked_cached_property
+    @cached_property
     def _slug_offset_end(self):
         return len(self._post_ext)
 
-    @locked_cached_property
+    @cached_property
     def slug(self):
         if (self.path.startswith(self._content_dir + '/') or \
             self.path.startswith(self._content_dir + '\\')) and \
@@ -116,7 +116,7 @@ class Page(object):
                 slug = slug[:-6]
             return slug
 
-    @locked_cached_property
+    @cached_property
     def date(self):
         # get the creation date, from the time of the first changeset with this
         # content or from the 'date' variable.
@@ -124,11 +124,11 @@ class Page(object):
             return parse_date(self._vars['date'])
         return parse_date(self._filectx.date)
 
-    @locked_cached_property
+    @cached_property
     def datetime(self):
         return datetime.utcfromtimestamp(self.date)
 
-    @locked_cached_property
+    @cached_property
     def mdate(self):
         # get the modification date, from the time of the last changeset with
         # changes for this content, from the creation date, if this content was
@@ -139,12 +139,12 @@ class Page(object):
         if mdate is not None:
             return parse_date(mdate)
 
-    @locked_cached_property
+    @cached_property
     def mdatetime(self):
         if self.mdate is not None:
             return datetime.utcfromtimestamp(self.mdate)
 
-    @locked_cached_property
+    @cached_property
     def aliases(self):
         # handle aliases
         if 'aliases' not in self._vars:
@@ -159,31 +159,31 @@ class Page(object):
             rv.append((code, alias))
         return rv
 
-    @locked_cached_property
+    @cached_property
     def abstract(self):
         return re_read_more.split(self._filectx.content)[0]
 
-    @locked_cached_property
+    @cached_property
     def abstract_html(self):
         return Markup(self.parsed_abstract['fragment'])
 
-    @locked_cached_property
+    @cached_property
     def abstract_raw_html(self):
         return self.parsed_abstract['fragment']
 
-    @locked_cached_property
+    @cached_property
     def full(self):
         return self._filectx.content
 
-    @locked_cached_property
+    @cached_property
     def full_html(self):
         return Markup(self.parsed_source['fragment'])
 
-    @locked_cached_property
+    @cached_property
     def full_raw_html(self):
         return self.parsed_source['fragment']
 
-    @locked_cached_property
+    @cached_property
     def read_more(self):
         return len(re_read_more.split(self._filectx.content)) > 1
 
@@ -205,7 +205,7 @@ class Page(object):
 class Post(Page):
     """Posts are like pages, but with tags support."""
 
-    @locked_cached_property
+    @cached_property
     def tags(self):
         # handle tags
         if 'tags' not in self._vars:

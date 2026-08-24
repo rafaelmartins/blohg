@@ -9,24 +9,23 @@
     :license: GPL-2, see LICENSE for more details.
 """
 
-from flask import Blueprint
-from flask.ctx import _app_ctx_stack
+from flask import Blueprint, g, has_app_context
 from flask.globals import current_app
-from flask.helpers import locked_cached_property
 from jinja2.loaders import FileSystemLoader
 
 from blohg.static import BlohgStaticFile
 from blohg.templating import BlohgLoader
 
+from functools import cached_property
+import importlib.util
 import os
 import posixpath
 import sys
-import types
 
 
 class BlohgBlueprint(Blueprint):
 
-    @locked_cached_property
+    @cached_property
     def jinja_loader(self):
         if self.template_folder is not None:
             if ':repo:' in self.root_path:  # just load from repo
@@ -36,7 +35,7 @@ class BlohgBlueprint(Blueprint):
             return FileSystemLoader(os.path.join(self.root_path,
                                                  self.template_folder))
 
-    def register(self, app, options, first_registration=False):
+    def register(self, app, options):
         def register_static(state):
             self.repo_static_folder = None
             if self.has_static_folder:
@@ -51,7 +50,7 @@ class BlohgBlueprint(Blueprint):
                         BlohgStaticFile(static_folder)
                     self.repo_static_folder = static_folder
         self.record(register_static)
-        return Blueprint.register(self, app, options, first_registration)
+        return Blueprint.register(self, app, options)
 
 
 class BlohgExtension(object):
@@ -75,13 +74,11 @@ class BlohgExtension(object):
         return f
 
     def _register_extension(self):
-        ctx = _app_ctx_stack.top
-        if ctx is not None:
-            if not hasattr(ctx, 'extension_registry'):
-                ctx.extension_registry = []
-            ctx.extension_registry.append(self)
-            return
-        raise RuntimeError('Failed to initialize extension registry.')
+        if not has_app_context():
+            raise RuntimeError('Failed to initialize extension registry.')
+        if not hasattr(g, 'extension_registry'):
+            g.extension_registry = []
+        g.extension_registry.append(self)
 
     def _load_extension(self, app):
         for callback in self._callbacks:
@@ -90,11 +87,11 @@ class BlohgExtension(object):
 
 
 class ExtensionImporter(object):
-    """Loader and Finder to import Python plugins from the Mercurial
-    repository. Mostly based on:
+    """Loader and Finder to import Python plugins from the repository.
+    Mostly based on:
     https://github.com/mitsuhiko/flask/blob/master/flask/exthook.py
 
-    See PEP 302 for details.
+    See PEP 451 for details.
     """
 
     def __init__(self, changectx, ext_dir):
@@ -121,23 +118,19 @@ class ExtensionImporter(object):
             if path in self.changectx.files:
                 return path
 
-    def find_module(self, fullname, path=None):
+    def find_spec(self, fullname, path, target=None):
         if not fullname.startswith('blohg_'):  # ...starting with blohg_
-            return
-        if self.module_file(fullname) is not None:
-            return self
+            return None
+        if self.module_file(fullname) is None:
+            return None
+        return importlib.util.spec_from_loader(
+            fullname, self, is_package=self.is_package(fullname))
 
-    def load_module(self, fullname):
-        mod = sys.modules.setdefault(fullname, types.ModuleType(fullname))
-        mod.__file__ = self.get_filename(fullname)
-        mod.__loader__ = self
-        if self.is_package(fullname):
-            mod.__path__ = [mod.__file__.rsplit(posixpath.sep, 1)[0]]
-            mod.__package__ = fullname
-        else:
-            mod.__package__ = fullname.rpartition('.')[0]
-        exec(self.get_code(fullname), mod.__dict__)
-        return mod
+    def create_module(self, spec):
+        return None  # use default module creation semantics
+
+    def exec_module(self, module):
+        exec(self.get_code(module.__name__), module.__dict__)
 
     def get_fctx(self, fullname):
         filename = self.module_file(fullname)

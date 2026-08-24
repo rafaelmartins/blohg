@@ -3,26 +3,28 @@
 Deploying your blog
 ===================
 
-.. warning::
+Using Docker
+------------
 
-   This guide does not cover the deploy using a Git repository, but there are no
-   big differences. Just use the equivalent ``git`` commands.
+blohg also ships a ``Dockerfile`` that runs it behind gunicorn_, reading
+the blog straight from a bind-mounted Git repository. See :ref:`docker`
+for the full walkthrough.
+
+.. _gunicorn: https://gunicorn.org/
 
 
 Using a WSGI app
 ----------------
 
-At this point you should have a Mercurial repository with your blog ready to be
+At this point you should have a Git repository with your blog ready to be
 deployed.
 
-Copy it to your remote server as usual. e.g. using ``ssh``::
+Copy it to your remote server as usual. e.g. by pushing to a bare repository::
 
-    $ hg clone my_blohg ssh://user@yourdomain.tld/path/to/my_blohg/
+    $ git remote add production ssh://user@yourdomain.tld/path/to/my_blohg.git
+    $ git push production master
 
-Supposing that your Mercurial repository is ``my_blohg``.
-
-Don't forget to add the remote path to your local ``my_blohg/.hg/hgrc`` [paths]
-section.
+Supposing that your Git repository is ``my_blohg``.
 
 The blohg deployment process is similar to any other Flask_-powered application.
 Take a look at the Flask_ deployment documentation:
@@ -53,7 +55,7 @@ Using static pages
 You can use the `freeze` command to generate a static version of your
 blog. This will create a :file:`build` directory with the content of
 your blog as static pages. This way, you can put those pages (via
-:command:`ftp`, :command:`rsync`, :command:`hg`, ...) on a static
+:command:`ftp`, :command:`rsync`, :command:`git`, ...) on a static
 hosting provider.
 
 .. option:: --serve

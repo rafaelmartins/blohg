@@ -3,13 +3,12 @@
 About blohg
 ===========
 
-blohg_ is a Mercurial_ (or alternatively Git_) based blogging engine written in
-Python_, built on the top of the Flask_ micro-framework and some of its extensions.
-All the content of the blogs are stored inside a repository, and its history
-is used to build the posts and pages.
+blohg_ is a Git_ based blogging engine written in Python_, built on the top of
+the Flask_ micro-framework and some of its extensions. All the content of the
+blogs are stored inside a repository, and its history is used to build the
+posts and pages.
 
 .. _blohg: http://blohg.org/
-.. _Mercurial: http://mercurial.selenic.com/
 .. _Git: http://git-scm.com/
 .. _Python: http://python.org/
 .. _Flask: http://flask.pocoo.org/
@@ -33,7 +32,7 @@ advantage of the VCS's revision history.
 
 .. _VCS: http://en.wikipedia.org/wiki/Revision_control
 
-This project uses Mercurial_ as the VCS_, reStructuredText_ as the markup
+This project uses Git_ as the VCS_, reStructuredText_ as the markup
 language and Jinja2_ as the template engine. All of these are pretty popular
 within the Python ecosystem and easy to use.
 
@@ -45,7 +44,7 @@ Basic concepts
 --------------
 
 Here are some of the basic concepts needed to understand how blohg works:
-In addition, you should know how Mercurial_ works, the reStructuredText_
+In addition, you should know how Git_ works, the reStructuredText_
 syntax and the Jinja2_ syntax.
 
 Pages
@@ -83,7 +82,7 @@ These are some of the cool features of blohg:
 - Support for aliases, making it easy to migrate from some other blogging engine.
 - Support for building a static version of the blog, to host it in restricted
   environments.
-- Post/page metadata grabbed from the Mercurial_ repository.
+- Post/page metadata grabbed from the Git_ repository.
 - Plenty of reStructuredText_ directives available, to make the blogging
   experience as smooth as possible.
 - Easily customizable by Jinja2_ templates.

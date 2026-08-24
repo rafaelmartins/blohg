@@ -30,7 +30,7 @@ class BlohgBlueprintTestCase(unittest.TestCase):
         self.assertEqual(len(bp.jinja_loader.searchpath), 1)
         self.assertEqual(bp.jinja_loader.searchpath[0], fake_dir)
 
-    @mock.patch('flask.helpers.get_root_path')
+    @mock.patch('flask.sansio.scaffold.get_root_path')
     def test_jinja_loader_from_repo_package(self, get_root_path):
         get_root_path.return_value = ':repo:ext/blohg_foo'
         bp = BlohgBlueprint('foo', __name__, template_folder='templ')
@@ -38,7 +38,7 @@ class BlohgBlueprintTestCase(unittest.TestCase):
         self.assertEqual(bp.jinja_loader.template_folder,
                           'ext/blohg_foo/templ')
 
-    @mock.patch('flask.helpers.get_root_path')
+    @mock.patch('flask.sansio.scaffold.get_root_path')
     def test_jinja_loader_from_repo_module(self, get_root_path):
         get_root_path.return_value = ':repo:ext'
         bp = BlohgBlueprint('foo', __name__, template_folder='templ')
@@ -53,7 +53,7 @@ class BlohgBlueprintTestCase(unittest.TestCase):
         # poor test, but should be enough :)
         self.assertEqual(view_func.__name__, 'send_static_file')
 
-    @mock.patch('flask.helpers.get_root_path')
+    @mock.patch('flask.sansio.scaffold.get_root_path')
     def test_static_folder_from_repo_package(self, get_root_path):
         get_root_path.return_value = ':repo:ext/blohg_foo'
         bp = BlohgBlueprint('foo', __name__, static_folder='st')
@@ -63,7 +63,7 @@ class BlohgBlueprintTestCase(unittest.TestCase):
         self.assertIsInstance(view_func, BlohgStaticFile)
         self.assertEqual(view_func.directory, 'ext/blohg_foo/st')
 
-    @mock.patch('flask.helpers.get_root_path')
+    @mock.patch('flask.sansio.scaffold.get_root_path')
     def test_static_folder_from_repo_module(self, get_root_path):
         get_root_path.return_value = ':repo:ext'
         bp = BlohgBlueprint('foo', __name__, static_folder='st')
@@ -148,7 +148,10 @@ raise RuntimeError('lol')
             self.assertEqual(mtb.tb_frame.f_lineno, 3)
         else:
             self.fail('Exception not raised!')
-        del sys.modules['blohg_baz']
+        # a module whose exec_module() raises is removed from sys.modules
+        # automatically by the import system (PEP 451) -- unlike the old
+        # PEP 302 behavior, which left the half-initialized module behind.
+        self.assertNotIn('blohg_baz', sys.modules)
 
     def test_invalid_import(self):
         with self.assertRaises(ImportError):

@@ -10,12 +10,13 @@
 """
 
 import os
+import threading
 import yaml
-from flask import Flask as _Flask, render_template, request
-from flask.ctx import _app_ctx_stack
-from flask.helpers import locked_cached_property
+from flask import Flask as _Flask, g, render_template, request
 from flask_babel import Babel
 from jinja2.loaders import ChoiceLoader
+
+from functools import cached_property
 
 # import blohg stuff
 from blohg.ext import ExtensionImporter
@@ -30,7 +31,7 @@ from blohg.views import views
 
 class Flask(_Flask):
 
-    @locked_cached_property
+    @cached_property
     def jinja_loader(self):
         if self.template_folder is not None:
             return ChoiceLoader([BlohgLoader(self.template_folder),
@@ -42,11 +43,30 @@ class Blohg(object):
     def __init__(self, app, embedded_extensions=False):
         self.app = app
         self.embedded_extensions = embedded_extensions
-        self.changectx = None
-        self.content = []
+        # changectx/content wrap a live pygit2 repository handle, which
+        # isn't safe to share, unsynchronized, across concurrent
+        # request-handling threads (see MIGRATION.md #7) -- so each thread
+        # gets and caches its own, via the properties below.
+        self._local = threading.local()
         app.blohg = self
 
-    @locked_cached_property
+    @property
+    def changectx(self):
+        return getattr(self._local, 'changectx', None)
+
+    @changectx.setter
+    def changectx(self, value):
+        self._local.changectx = value
+
+    @property
+    def content(self):
+        return getattr(self._local, 'content', [])
+
+    @content.setter
+    def content(self, value):
+        self._local.content = value
+
+    @cached_property
     def repo(self):
         if not os.path.isdir(self.app.config['REPO_PATH']):
             raise RuntimeError('Repository not found: %s' % \
@@ -103,9 +123,8 @@ class Blohg(object):
         with self.app.app_context():
             for ext in self.app.config['EXTENSIONS']:
                 __import__('blohg_%s' % ext)
-            ctx = _app_ctx_stack.top
-            if hasattr(ctx, 'extension_registry'):
-                for ext in ctx.extension_registry:
+            if hasattr(g, 'extension_registry'):
+                for ext in g.extension_registry:
                     ext._load_extension(self.app)
 
 
@@ -150,7 +169,14 @@ def create_app(repo_path=None, revision_id=REVISION_DEFAULT,
                      view_func=BlohgStaticFile(app.config['ATTACHMENT_DIR']))
 
     # setup extensions
-    babel = Babel(app)
+    def get_timezone():
+        return app.config['TIMEZONE']
+
+    def get_locale():
+        return app.config['LOCALE']
+
+    babel = Babel(app, locale_selector=get_locale,
+                  timezone_selector=get_timezone)
 
     @app.before_request
     def before_request():
@@ -166,14 +192,6 @@ def create_app(repo_path=None, revision_id=REVISION_DEFAULT,
             tags=app.blohg.content.tags,
             config=app.config,
         )
-
-    @babel.timezoneselector
-    def get_timezone():
-        return app.config['TIMEZONE']
-
-    @babel.localeselector
-    def get_locale():
-        return app.config['LOCALE']
 
     @app.errorhandler(404)
     def page_not_found(error):

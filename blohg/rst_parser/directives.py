@@ -10,7 +10,6 @@
 """
 
 from docutils import nodes, statemachine
-from docutils.utils.error_reporting import ErrorString
 from docutils.io import FileInput
 from docutils.parsers.rst import directives, Directive
 from docutils.parsers.rst.directives.images import Image, Figure
@@ -119,7 +118,7 @@ class Code(Directive):
 
         .. source:: python
 
-           print "Hello, World!"
+           print("Hello, World!")
 
         .. raw:: html
 
@@ -157,7 +156,7 @@ class SourceCode(Directive):
         .. sourcecode:: python
            :linenos:
 
-            print "Hello, World!"
+            print("Hello, World!")
 
     The ``linenos`` option enables the line numbering.
 
@@ -401,7 +400,7 @@ class IncludeHg(Include):
                                input_encoding_error_handler))
         except IOError as error:
             raise self.severe('Problems with "%s" directive path:\n%s.' %
-                      (self.name, ErrorString(error)))
+                      (self.name, str(error)))
         startline = self.options.get('start-line', None)
         endline = self.options.get('end-line', None)
         try:
@@ -412,7 +411,7 @@ class IncludeHg(Include):
                 rawtext = include_file.read()
         except UnicodeError as error:
             raise self.severe('Problem with "%s" directive:\n%s' %
-                              (self.name, ErrorString(error)))
+                              (self.name, str(error)))
         # start-after/end-before: no restrictions on newlines in match-text,
         # and no restrictions on matching inside lines vs. line boundaries
         after_text = self.options.get('start-after', None)

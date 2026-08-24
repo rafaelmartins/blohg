@@ -14,11 +14,29 @@ import codecs
 import os
 import shutil
 
+from importlib.resources import as_file, files
 from pygit2 import init_repository
-from pkg_resources import resource_filename, resource_listdir
 from blohg.vcs_backends.git.changectx import ChangeCtxDefault, \
      ChangeCtxWorkingDir
 from blohg.vcs import Repository, REVISION_DEFAULT, REVISION_WORKING_DIR
+
+
+def _copy_resource_tree(resource, dest_dir):
+    """Recursively copy an importlib.resources Traversable directory to a
+    real filesystem directory.
+
+    Doesn't use ``importlib.resources.as_file()`` on the directory itself,
+    because directory support for that was only added in Python 3.12 (file
+    support has been there since 3.9) and blohg's floor is 3.10.
+    """
+    os.makedirs(dest_dir, exist_ok=True)
+    for entry in resource.iterdir():
+        dest = os.path.join(dest_dir, entry.name)
+        if entry.is_dir():
+            _copy_resource_tree(entry, dest)
+        else:
+            with as_file(entry) as src_path:
+                shutil.copy2(src_path, dest)
 
 
 class GitRepository(Repository):
@@ -60,8 +78,8 @@ class GitRepository(Repository):
         inside.
         """
 
-        template_path = resource_filename('blohg', 'repo_template')
-        template_rootfiles = resource_listdir('blohg', 'repo_template')
+        template_root = files('blohg') / 'repo_template'
+        template_rootfiles = [entry.name for entry in template_root.iterdir()]
 
         initialized = False
         for f in template_rootfiles + ['.git']:
@@ -75,14 +93,13 @@ class GitRepository(Repository):
         if not os.path.exists(repo_path):
             os.makedirs(repo_path)
 
-        for f in template_rootfiles:
-            full_path = os.path.join(template_path, f)
-            if os.path.isdir(full_path):
-                shutil.copytree(full_path, os.path.join(repo_path, f))
-            elif os.path.isfile(full_path):
-                shutil.copy2(full_path, os.path.join(repo_path, f))
+        for entry in template_root.iterdir():
+            dest = os.path.join(repo_path, entry.name)
+            if entry.is_dir():
+                _copy_resource_tree(entry, dest)
             else:
-                raise RuntimeError('unrecognized file: %s' % full_path)
+                with as_file(entry) as src_path:
+                    shutil.copy2(src_path, dest)
 
         # create a .gitignore, to avoid people to acidentally push a build/ dir
         # with stuff built with 'blohg freeze'.
