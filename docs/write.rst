@@ -23,7 +23,7 @@ Put this comment wherever you want inside the post.
 Overriding the creation date
 ----------------------------
 
-blohg retrieves the creation date of each page and post from the Mercurial
+blohg retrieves the creation date of each page and post from the Git
 repository, using the date of the first commit of the source file on it. If you
 want to override this date, just insire the UNIX timestamp of the desired date
 inside a reStructuredText comment:
@@ -57,15 +57,15 @@ timestamp of the future date. The page/post will not be listed until that date.
 
 .. warning::
 
-   If your Mercurial repository is public (e.g. you have a hgweb instance
-   running), people will be able to see the reStructuredText source before the
-   publishing date.
+   If your Git repository is public (e.g. hosted on GitHub/GitLab), people
+   will be able to see the reStructuredText source before the publishing
+   date.
 
 
 Overriding the post/page author
 -------------------------------
 
-blohg retrieves the author of each post/page from the Mercurial repository,
+blohg retrieves the author of each post/page from the Git repository,
 as it does with the creation date. This data can be used in templates through
 the variables ``post.author_name`` and ``post.author_email``. To override
 this data, add a reStructuredText comment like this:
@@ -103,7 +103,7 @@ Adding attachments
 
 You may want to add some images and attach some files to your posts/pages. To
 atach a file, just put it in the directory ``content/attachments`` of your
-Mercurial repository and use one of the custom reStructuredText_ directives and
+Git repository and use one of the custom reStructuredText_ directives and
 roles below in your post/page.
 
 Directive ``attachment-image``
@@ -200,7 +200,7 @@ Usage example:
 
     .. code:: python
 
-        print "Hello, World!"
+        print('Hello, World!')
 
     .. raw:: html
 
@@ -222,7 +222,7 @@ Usage example:
     .. sourcecode:: python
        :linenos:
 
-        print "Hello, World!"
+        print('Hello, World!')
 
 The ``linenos`` option enables the line numbering.
 
@@ -282,9 +282,10 @@ More detailed documentation can be viewed in the `Docutils' documentation`__.
 __ http://docutils.sourceforge.net/docs/ref/rst/directives.html#id48
 
 This directive, unlike default implementation, will include files stored in
-the Mercurial repository.
+the Git repository.
 
-The directive ``include-hg`` is an alias for this directive.
+The directive ``include-hg`` is an alias for this directive, kept for
+backwards compatibility with content written when blohg supported Mercurial.
 
 reStructuredText variables declared as comments in the included files are
 going to be ignored.
@@ -351,7 +352,7 @@ should use the ``blohg`` script to run the development server::
 
     $ blohg runserver --repo-path my_blohg
 
-Supposing that your Mercurial repository is the ``my_blohg`` directory.
+Supposing that your Git repository is the ``my_blohg`` directory.
 
 If the blohg script is running on the debug mode, which is the default, it will
 load all the uncommited content available on your local copy.

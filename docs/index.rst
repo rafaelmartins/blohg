@@ -1,5 +1,5 @@
-blohg, a Mercurial-based blogging engine
-========================================
+blohg, a Git-based blogging engine
+===================================
 
 :Author: Rafael Goncalves Martins
 :Website: http://blohg.org/
@@ -8,8 +8,8 @@ blohg, a Mercurial-based blogging engine
 :Version: |release|
 
 
-This is blohg, a full-featured blogging engine, that uses Mercurial (or
-alternatively Git) as the storage backend.
+This is blohg, a full-featured blogging engine, that uses Git as the
+storage backend.
 
 Here you will find a complete documentation about the usage and the concepts
 behind blohg.

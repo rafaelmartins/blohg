@@ -16,8 +16,8 @@ Initializing the repository
 ---------------------------
 
 blohg will install a script called ``blohg`` for you. This script is able to
-create a new Mercurial (or Git) repository, using the default template and/or
-run the development server. It will be your main tool to interact with blohg.
+create a new Git repository, using the default template and/or run the
+development server. It will be your main tool to interact with blohg.
 
 To create a new repository, type::
 
@@ -28,15 +28,7 @@ Where ``my_blohg`` is the directory where the new repository will be created.
 Make sure that the directory doesn't exist, or is empty, before try to
 initialize the repository.
 
-If you want to use Git instead of Mercurial, type::
-
-    $ blohg initrepo --repo-path my_blohg --git
-
 When the repository is created, do the initial commit::
-
-    $ hg commit -Am 'initial commit'
-
-Or for Git::
 
     $ git add .
     $ git commit -m 'initial commit'
@@ -194,7 +186,7 @@ These are the built-in templates, that can be overriden from the repository:
 ````````
 
 Template for the 404 error page. You don't need to override it on your
-Mercurial repository if you don't want to customize something.
+Git repository if you don't want to customize something.
 
 .. _posts_html:
 
@@ -241,7 +233,7 @@ that defaults to ``True``.
 base.html
 `````````
 
-The main template file, it's mandatory that this provided in the Mercurial
+The main template file, it's mandatory that this provided in the Git
 repository. This template is inherited from by all others.
 
 
@@ -294,7 +286,7 @@ Static files
 ------------
 
 The ``static/`` directory will store your static files, like CSS_ and images.
-You should avoid storing big files inside the Mercurial repository.
+You should avoid storing big files inside the Git repository.
 
 .. _CSS: http://www.w3.org/Style/CSS/
 

@@ -3,6 +3,22 @@
 Upgrading blohg
 ===============
 
+From <=0.12
+-----------
+
+blohg 0.13 drops Mercurial support entirely. Git is now the only supported
+VCS backend, and blohg requires Python >= 3.10.
+
+If your blog repository is stored in Mercurial, convert it to Git before
+upgrading (e.g. using ``git-remote-hg`` or ``hg-git``) and update your
+deployment/WSGI scripts to point at the converted Git repository. The
+``.. include-hg::`` reStructuredText directive still works unchanged, since
+it was already VCS-agnostic under the hood.
+
+See ``MIGRATION.md`` in the source distribution for the full list of
+underlying dependency and API changes.
+
+
 From <=0.5.1
 ------------
 
