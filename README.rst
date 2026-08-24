@@ -63,10 +63,16 @@ Generate a static version of the blog::
 
     $ blohg freeze
 
-See `docs/new-blog.rst`_, `docs/write.rst`_ and `docs/deploy.rst`_ for
-more details.
+Or run it with Docker::
+
+    $ docker build -t rmcampos/blohg:latest .
+    $ docker run -d -p 8000:8000 -v /path/to/my_blohg:/repo:ro rmcampos/blohg:latest
+
+See `docs/new-blog.rst`_, `docs/write.rst`_, `docs/deploy.rst`_ and
+`docs/docker.rst`_ for more details.
 
 .. _docs/install.rst: docs/install.rst
 .. _docs/new-blog.rst: docs/new-blog.rst
 .. _docs/write.rst: docs/write.rst
 .. _docs/deploy.rst: docs/deploy.rst
+.. _docs/docker.rst: docs/docker.rst

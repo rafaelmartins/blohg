@@ -1,0 +1,11 @@
+services:
+  blohg:
+    image: rmcampos/blohg:latest
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./my_blohg:/repo:ro
+    environment:
+      REPO_PATH: /repo
+    restart: unless-stopped

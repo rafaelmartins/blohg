@@ -1,0 +1,13 @@
+.git
+.gitignore
+.travis.yml
+docs
+*.md
+*.wpr
+blohg.egg-info
+build
+dist
+env
+__pycache__
+*.pyc
+*.pyo

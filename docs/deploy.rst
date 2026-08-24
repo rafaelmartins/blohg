@@ -3,6 +3,16 @@
 Deploying your blog
 ===================
 
+Using Docker
+------------
+
+blohg also ships a ``Dockerfile`` that runs it behind gunicorn_, reading
+the blog straight from a bind-mounted Git repository. See :ref:`docker`
+for the full walkthrough.
+
+.. _gunicorn: https://gunicorn.org/
+
+
 Using a WSGI app
 ----------------
 
