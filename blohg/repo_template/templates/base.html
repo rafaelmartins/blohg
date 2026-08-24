@@ -44,6 +44,9 @@
                 </ul>
             </nav>
             <button id="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
+{% if config.TRANSLATE %}
+            <div id="google_translate_element"></div>
+{% endif %}
         </div>
         <div id="body">
 
@@ -78,5 +81,24 @@
                 });
             })();
         </script>
+{% if config.TRANSLATE %}
+        <script>
+            function googleTranslateElementInit() {
+                new google.translate.TranslateElement({
+                    pageLanguage: '{{ config.LOCALE }}',
+                    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+                }, 'google_translate_element');
+            }
+        </script>
+        <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+        <script>
+            (function() {
+                new MutationObserver(function() {
+                    var f = document.querySelector('.goog-te-menu-frame');
+                    if (f) f.removeAttribute('scrolling');
+                }).observe(document.body, { childList: true, subtree: true });
+            })();
+        </script>
+{% endif %}
     </body>
 </html>

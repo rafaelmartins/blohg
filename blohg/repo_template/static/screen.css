@@ -127,6 +127,11 @@ table {
     border-color: var(--link);
 }
 
+.goog-te-menu-frame {
+    max-height: 80vh !important;
+    overflow-y: auto !important;
+}
+
 #body {
     max-width: 720px;
     margin: 25px auto;

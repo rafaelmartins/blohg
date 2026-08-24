@@ -138,6 +138,10 @@ These are the built-in configuration options for the ``config.yaml`` file:
 |                      | for first-time visitors. A toggle button lets     |                         |
 |                      | visitors override it (stored in their browser).   |                         |
 +----------------------+---------------------------------------------------+-------------------------+
+| TRANSLATE            | Enable a `Google Translate`_ widget, letting       | ``False``               |
+|                      | visitors translate your blog into their own       |                         |
+|                      | language. See :ref:`translation`.                  |                         |
++----------------------+---------------------------------------------------+-------------------------+
 
 The default values are used if the given configuration key is ommited (or
 commented out) from the ``config.yaml`` file.
@@ -315,6 +319,34 @@ Hiding reStructuredText sources
 blohg enables a ``/source/`` endpoint by default, that shows the reStructuredText
 source for any post/page of the blog. You can disable it by setting the
 ``SHOW_RST_SOURCE`` configuration parameter to ``False``. It will raise a 404 error.
+
+
+.. _translation:
+
+Translating your blog
+----------------------
+
+blohg can add a `Google Translate`_ widget to your blog, letting visitors
+translate pages into their own language. It works client-side: the page
+content is sent to Google's translation service and swapped in the browser,
+no changes are made to your Git repository or your published content.
+
+.. _`Google Translate`: https://translate.google.com/
+
+To enable it, set the ``TRANSLATE`` configuration parameter to ``True`` in
+your ``config.yaml`` file:
+
+.. code-block:: yaml
+
+   TRANSLATE: True
+
+The widget uses the ``LOCALE`` configuration parameter as the source
+language of your content (it defaults to ``en``), and lets visitors pick
+the target language from a dropdown next to the theme toggle button.
+
+Because the widget is served by Google, enabling it loads a third-party
+script and sends page content to Google's servers when a visitor picks a
+language other than ``LOCALE``.
 
 
 Using blohg as a CMS
