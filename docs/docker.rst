@@ -132,6 +132,6 @@ To push a build to GitHub Container Registry, under the ``ghcr.io/thermcampos/bl
 Tag with a version instead of (or in addition to) ``latest`` for
 reproducible deploys::
 
-    $ docker build -t ghcr.io/thermcampos/blohg:0.13 -t ghcr.io/thermcampos/blohg:latest .
-    $ docker push ghcr.io/thermcampos/blohg:0.13
+    $ docker build -t ghcr.io/thermcampos/blohg:0.14-rc1 -t ghcr.io/thermcampos/blohg:latest .
+    $ docker push ghcr.io/thermcampos/blohg:0.14-rc1
     $ docker push ghcr.io/thermcampos/blohg:latest
