@@ -20,4 +20,11 @@ from blohg import create_app
 # match the container's runtime user; skip libgit2's ownership check.
 pygit2.option(pygit2.GIT_OPT_SET_OWNER_VALIDATION, 0)
 
-application = create_app(os.environ.get('REPO_PATH', '/repo'))
+# Load extensions shipped inside the repo (``ext/blohg_*``). Safe here
+# because the mounted repository is single-tenant and trusted; do not
+# enable this for shared hosting.
+_embedded_ext = os.environ.get('BLOHG_EMBEDDED_EXTENSIONS', '1') not in \
+    ('0', 'false', 'False', '')
+
+application = create_app(os.environ.get('REPO_PATH', '/repo'),
+                         embedded_extensions=_embedded_ext)
