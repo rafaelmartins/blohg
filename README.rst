@@ -38,7 +38,7 @@ From PyPI::
 
 From source::
 
-    $ git clone https://github.com/rafaelmartins/blohg.git
+    $ git clone https://github.com/thermcampos/blohg.git
     $ cd blohg
     $ pip install .
 
@@ -65,8 +65,8 @@ Generate a static version of the blog::
 
 Or run it with Docker::
 
-    $ docker build -t rmcampos/blohg:latest .
-    $ docker run -d -p 8000:8000 -v /path/to/my_blohg:/repo:ro rmcampos/blohg:latest
+    $ docker build -t ghcr.io/thermcampos/blohg:latest .
+    $ docker run -d -p 8000:8000 -v /path/to/my_blohg:/repo:ro ghcr.io/thermcampos/blohg:latest
 
 See `docs/new-blog.rst`_, `docs/write.rst`_, `docs/deploy.rst`_ and
 `docs/docker.rst`_ for more details.

@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Build and push
         env:
-          DOCKER_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EXTRA_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-        run: scripts/docker-publish.sh rmcampos/blohg - "$EXTRA_TAG"
+        run: scripts/docker-publish.sh ghcr.io/thermcampos/blohg - "$EXTRA_TAG"

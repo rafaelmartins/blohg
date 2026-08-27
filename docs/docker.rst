@@ -16,7 +16,7 @@ Building the image
 
 From the root of the ``blohg`` source tree::
 
-    $ docker build -t rmcampos/blohg:latest .
+    $ docker build -t ghcr.io/thermcampos/blohg:latest .
 
 
 Running a container
@@ -29,7 +29,7 @@ pass as ``--repo-path`` to :program:`blohg runserver`)::
         --name blohg \
         -p 8000:8000 \
         -v /path/to/my_blohg:/repo:ro \
-        rmcampos/blohg:latest
+        ghcr.io/thermcampos/blohg:latest
 
 The blog is then reachable at ``http://localhost:8000/``.
 
@@ -57,16 +57,16 @@ Override the default command to run it instead of serving::
     # initrepo into a mounted, empty dir
     $ docker run --rm --user "$(id -u):$(id -g)" \
         -v /path/to/my_blohg:/repo -w /repo \
-        rmcampos/blohg:latest blohg initrepo --repo-path /repo
+        ghcr.io/thermcampos/blohg:latest blohg initrepo --repo-path /repo
 
     # freeze to static files
     $ docker run --rm --user "$(id -u):$(id -g)" \
         -v /path/to/my_blohg:/repo -w /repo \
-        rmcampos/blohg:latest blohg freeze --repo-path /repo
+        ghcr.io/thermcampos/blohg:latest blohg freeze --repo-path /repo
 
     # dev server, with live reload
     $ docker run --rm -p 5000:5000 -v /path/to/my_blohg:/repo \
-        rmcampos/blohg:latest blohg runserver --repo-path /repo --host 0.0.0.0
+        ghcr.io/rmcampos/blohg:latest blohg runserver --repo-path /repo --host 0.0.0.0
 
 .. note::
 
@@ -105,7 +105,7 @@ A minimal ``docker-compose.yml`` is included as well::
 
     services:
       blohg:
-        image: rmcampos/blohg:latest
+        image: ghcr.io/thermcampos/blohg:latest
         build: .
         ports:
           - "8000:8000"
@@ -123,15 +123,15 @@ Run it with::
 Publishing the image
 -----------------------
 
-To push a build to Docker Hub, under the ``rmcampos/blohg`` repository::
+To push a build to GitHub Container Registry, under the ``ghcr.io/thermcampos/blohg`` repository::
 
-    $ docker build -t rmcampos/blohg:latest .
+    $ docker build -t ghcr.io/thermcampos/blohg:latest .
     $ docker login
-    $ docker push rmcampos/blohg:latest
+    $ docker push ghcr.io/thermcampos/blohg:latest
 
 Tag with a version instead of (or in addition to) ``latest`` for
 reproducible deploys::
 
-    $ docker build -t rmcampos/blohg:0.13 -t rmcampos/blohg:latest .
-    $ docker push rmcampos/blohg:0.13
-    $ docker push rmcampos/blohg:latest
+    $ docker build -t ghcr.io/thermcampos/blohg:0.13 -t ghcr.io/thermcampos/blohg:latest .
+    $ docker push ghcr.io/thermcampos/blohg:0.13
+    $ docker push ghcr.io/thermcampos/blohg:latest

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blohg"
-version = "0.13"
+version = "0.14-rc1"
 description = "A Git based blogging engine"
 readme = {file = "README.rst", content-type = "text/x-rst"}
 license = "GPL-2.0-only"

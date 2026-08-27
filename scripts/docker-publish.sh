@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
 #
-# Build the blohg image and push it to Docker Hub.
+# Build the blohg image and push it to GitHub Container Registry.
 #
 # Usage:
 #   scripts/docker-publish.sh <repo> <token> [tag]
 #
-#   repo   Docker Hub repo, e.g. "rmcampos/blohg". The part before the
+#   repo   Docker Hub repo, e.g. "ghcr.io/thermcampos/blohg". The part before the
 #          slash is used as the login username.
-#   token  Docker Hub access token (or password). Read from the DOCKER_TOKEN
+#   token  Docker Hub access token (or password). Read from the GITHUB_TOKEN
 #          env var if omitted or passed as "-".
 #   tag    Extra tag to push in addition to "latest" and the version
 #          read from pyproject.toml. Optional.
 #
 # Examples:
-#   scripts/docker-publish.sh rmcampos/blohg "$DOCKER_TOKEN"
-#   DOCKER_TOKEN=xxx scripts/docker-publish.sh rmcampos/blohg -
-#   scripts/docker-publish.sh rmcampos/blohg "$DOCKER_TOKEN" 0.13-rc1
+#   scripts/docker-publish.sh ghcr.io/thermcampos/blohg "$GITHUB_TOKEN"
+#   DOCKER_TOKEN=xxx scripts/docker-publish.sh ghcr.io/thermcampos/blohg -
+#   scripts/docker-publish.sh ghcr.io/thermcampos/blohg "$GITHUB_TOKEN" 0.13-rc1
 
 set -euo pipefail
 
 usage() {
     echo "Usage: $0 <repo> <token> [tag]" >&2
-    echo "  repo   Docker Hub repo, e.g. rmcampos/blohg" >&2
-    echo "  token  Docker Hub access token ('-' or omitted to read \$DOCKER_TOKEN)" >&2
+    echo "  repo   GitHub Container Registry, e.g. ghcr.io/thermcampos/blohg" >&2
+    echo "  token  Docker Hub access token ('-' or omitted to read \$GITHUB_TOKEN)" >&2
     echo "  tag    Optional extra tag to push" >&2
     exit 1
 }
@@ -40,10 +40,10 @@ fi
 username="${repo%%/*}"
 
 if [ -z "$token" ] || [ "$token" = "-" ]; then
-    token="${DOCKER_TOKEN:-}"
+    token="${GITHUB_TOKEN:-}"
 fi
 if [ -z "$token" ]; then
-    echo "error: no token given and \$DOCKER_TOKEN is not set" >&2
+    echo "error: no token given and \$GITHUB_TOKEN is not set" >&2
     usage
 fi
 
@@ -71,7 +71,7 @@ echo "==> building $repo (tags: ${tags[*]})"
 docker build "${build_args[@]}" .
 
 echo "==> logging in to Docker Hub as $username"
-docker login --username "$username" --password-stdin <<<"$token"
+docker login ghcr.io --username "$username" --password-stdin <<<"$token"
 
 for t in "${tags[@]}"; do
     echo "==> pushing $repo:$t"
