@@ -3,6 +3,79 @@
 Upgrading blohg
 ===============
 
+Enabling Isso comments (0.14+)
+------------------------------
+
+blohg 0.14 adds Isso_ (self-hosted comments) as an alternative to Disqus,
+selected via the ``COMMENTS`` configuration option (``disqus``, ``isso`` or
+``none``). The engine is backward compatible: configurations that only set
+``DISQUS`` keep working and default to Disqus. If you don't want Isso,
+no changes are needed.
+
+**Configuration** (``config.yaml``)::
+
+    # Disqus (existing behavior; the COMMENTS key is optional)
+    COMMENTS: disqus
+    DISQUS: your-disqus-id
+
+    # Isso
+    COMMENTS: isso
+    ISSO_URL: /isso/            # or https://comments.example.com/
+
+    # Disable comments entirely
+    COMMENTS: none
+
+**Template changes** are only needed if you want Isso (or if your repository
+overrides the default templates). The built-in ``_posts.html`` already knows
+how to render both systems; your repository templates just need to declare
+where the Isso blocks are rendered:
+
+1. In ``templates/base.html``, add an ``isso_header`` block right after the
+   existing ``disqus_header`` block::
+
+       <!-- begin isso header -->
+       {% block isso_header %}{% endblock %}
+       <!-- end isso header -->
+
+2. In ``templates/posts.html``, add an ``isso_post`` block right after the
+   existing ``disqus_post`` block::
+
+       <!-- start isso post -->
+       {% block isso_post %}{% endblock %}
+       <!-- end isso post -->
+
+3. Still in ``templates/posts.html``, update the "Comments" permalink
+   anchor. Replace::
+
+       {% if is_post(post.slug) and config.DISQUS -%}
+       <a href="{{ url_for('views.content', slug=post.slug) }}#disqus_thread">Comments</a> -
+       {%- endif %}
+
+   with::
+
+       {% if is_post(post.slug) and comment_system != 'none' -%}
+       <a href="{{ url_for('views.content', slug=post.slug) }}#{% if comment_system == 'isso' %}isso-thread{% else %}disqus_thread{% endif %}">Comments</a> -
+       {%- endif %}
+
+If your repository overrides ``_posts.html``, copy the new
+``isso_header``/``isso_post`` blocks from the built-in template into your
+override. Note that the Disqus blocks now render only when
+``comment_system == 'disqus'`` (previously they checked only
+``config.DISQUS``); apply the same condition change to your Disqus blocks
+if you keep a custom ``_posts.html``.
+
+The blog only embeds Isso's client script; the Isso server itself must be
+deployed and configured separately (moderation, notifications, etc. live on
+the Isso side). With ``ISSO_URL: /isso/``, your web server must reverse
+proxy ``/isso/`` to the Isso server; a full URL like
+``https://comments.example.com/`` also works. See the Isso quickstart_ and
+`server installation`_ docs.
+
+.. _Isso: https://isso-comments.de/
+.. _quickstart: https://isso-comments.de/docs/guides/quickstart/
+.. _`server installation`: https://isso-comments.de/docs/reference/installation/
+
+
 From <=0.12
 -----------
 

@@ -10,4 +10,4 @@
 """
 
 # kept in sync with the static version in pyproject.toml
-version = '0.14-rc1'
+version = '0.14-rc2'

@@ -142,6 +142,12 @@ These are the built-in configuration options for the ``config.yaml`` file:
 |                      | visitors translate your blog into their own       |                         |
 |                      | language. See :ref:`translation`.                  |                         |
 +----------------------+---------------------------------------------------+-------------------------+
+| COMMENTS             | Comment system to use: ``disqus``, ``isso`` or    | ``disqus`` if ``DISQUS``|
+|                      | ``none``.                                         | is set, else ``none``   |
++----------------------+---------------------------------------------------+-------------------------+
+| ISSO_URL             | Base URL of the Isso_ server, used when           | ``'/isso/'``            |
+|                      | ``COMMENTS`` is ``isso``.                         |                         |
++----------------------+---------------------------------------------------+-------------------------+
 
 The default values are used if the given configuration key is ommited (or
 commented out) from the ``config.yaml`` file.
@@ -180,6 +186,14 @@ These are the blohg built-in variables globally available for your templates:
 +------------------+---------------------------------------------------------+
 | ``config``       | A dictionary with all the configuration options.        |
 +------------------+---------------------------------------------------------+
+| ``comment_system`` | The active comment system: ``disqus``, ``isso`` or    |
+|                  | ``none``. Resolved from the ``COMMENTS`` configuration  |
+|                  | option (defaults to ``disqus`` when only ``DISQUS`` is  |
+|                  | set, for backward compatibility).                       |
++------------------+---------------------------------------------------------+
+| ``isso_url``     | The base URL of the Isso_ server, from the ``ISSO_URL`` |
+|                  | configuration option, normalized with a trailing slash. |
++------------------+---------------------------------------------------------+
 
 
 Built-in templates
@@ -204,6 +218,7 @@ templates, and they will be ignored. You don't need to override this file
 in the repository.
 
 .. _Disqus: http://disqus.com/
+.. _Isso: https://isso-comments.de/
 .. _`Open Graph`: http://ogp.me/
 
 
@@ -219,6 +234,12 @@ These are the custom blocks available:
 |               | ``disqus_footer``    | at the end of ``base.html``, before the     |
 |               |                      | ``</body>`` tag.                            |
 +---------------+----------------------+---------------------------------------------+
+| Isso_         | ``isso_header``      | inside the html header, in ``base.html``,   |
+|               |                      | after the Disqus_ blocks.                   |
+|               +----------------------+---------------------------------------------+
+|               | ``isso_post``        | after the post contents, in ``posts.html``, |
+|               |                      | after the ``disqus_post`` block.            |
++---------------+----------------------+---------------------------------------------+
 | Pagination    | ``pagination``       | at the end of ``posts.html``, inside the    |
 |               |                      | main ``div``. There's a CSS class, called   |
 |               |                      | ``pagination``, to help you when changing   |
@@ -230,6 +251,16 @@ These are the custom blocks available:
 Disqus_ support depends on the a ``DISQUS`` configuration variable, that should
 contain the value of the Disqus_ identifier of your blog. To get it, create an
 account at http://disqus.com/.
+
+Isso_ support depends on setting ``COMMENTS`` to ``isso`` and, optionally,
+``ISSO_URL`` to the base URL of your Isso_ server (defaults to ``/isso/``).
+Isso_ is a self-hosted comment system; see https://isso-comments.de/docs/ for
+installation and server-side configuration.
+
+The ``COMMENTS`` configuration option selects the comment system (``disqus``,
+``isso`` or ``none``). When it is not set, blohg falls back to ``disqus`` if a
+``DISQUS`` identifier is configured, and to ``none`` otherwise, so old
+configuration files keep working unchanged.
 
 `Open Graph`_ support depends on a ``OPENGRAPH`` boolean configuration variable,
 that defaults to ``True``.

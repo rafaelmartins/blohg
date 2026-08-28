@@ -12,6 +12,7 @@
 import unittest
 
 from blohg.tests.app import AppTestCase
+from blohg.tests.comments import CommentsTestCase
 from blohg.tests.ext import BlohgBlueprintTestCase, BlohgExtensionTestCase, \
      ExtensionImporterTestCase
 from blohg.tests.rst_parser.directives import VimeoTestCase, YoutubeTestCase, \
@@ -33,6 +34,7 @@ from blohg.tests.views import ViewsTestCase
 def suite():
     suite = unittest.TestSuite()
     suite.addTest(unittest.makeSuite(AppTestCase))
+    suite.addTest(unittest.makeSuite(CommentsTestCase))
     suite.addTest(unittest.makeSuite(BlohgBlueprintTestCase))
     suite.addTest(unittest.makeSuite(BlohgExtensionTestCase))
     suite.addTest(unittest.makeSuite(ExtensionImporterTestCase))

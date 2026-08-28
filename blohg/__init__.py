@@ -159,6 +159,8 @@ def create_app(repo_path=None, revision_id=REVISION_DEFAULT,
     app.config.setdefault('EXTENSIONS_DIR', 'ext')
     app.config.setdefault('THEME', 'Light')
     app.config.setdefault('TRANSLATE', False)
+    app.config.setdefault('COMMENTS', None)
+    app.config.setdefault('ISSO_URL', '/isso/')
 
     app.config['REPO_PATH'] = repo_path
 
@@ -185,6 +187,19 @@ def create_app(repo_path=None, revision_id=REVISION_DEFAULT,
 
     @app.context_processor
     def setup_jinja2():
+        # resolve the active comment system: explicit COMMENTS config wins;
+        # fall back to Disqus for old configs that only set DISQUS.
+        comment_system = app.config.get('COMMENTS')
+        if comment_system is None:
+            comment_system = 'disqus' if app.config.get('DISQUS') else 'none'
+        comment_system = str(comment_system).lower()
+        if comment_system not in ('disqus', 'isso', 'none'):
+            comment_system = 'none'
+
+        isso_url = str(app.config.get('ISSO_URL') or '/isso/')
+        if not isso_url.endswith('/'):
+            isso_url += '/'
+
         return dict(
             version=__version__,
             is_post=lambda x: x.startswith('post/'),
@@ -192,6 +207,8 @@ def create_app(repo_path=None, revision_id=REVISION_DEFAULT,
             active_page=request.path.strip('/').split('/')[0],
             tags=app.blohg.content.tags,
             config=app.config,
+            comment_system=comment_system,
+            isso_url=isso_url,
         )
 
     @app.errorhandler(404)

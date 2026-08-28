@@ -4,6 +4,8 @@ TAGLINE: Your cool tagline
 #POSTS_PER_PAGE: 10
 AUTHOR: Your name
 #DISQUS: your-disqus-id
+#COMMENTS: disqus
+#ISSO_URL: /isso/
 TIMEZONE: UTC
 #POST_EXT: .rst
 #THEME: Dark
