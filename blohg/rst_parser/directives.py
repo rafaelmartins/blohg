@@ -279,7 +279,7 @@ class AttachmentImage(Image):
                 )
             )
         self.arguments[0] = url_for('attachments', filename=my_file,
-                                    _external=True)
+                                    _external=False)
         return Image.run(self)
 
 

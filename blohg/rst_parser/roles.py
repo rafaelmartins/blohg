@@ -34,7 +34,7 @@ def attachment_role(name, rawtext, text, lineno, inliner, options={},
                                      % (name, full_path), line=lineno)
         prb = inliner.problematic(rawtext, rawtext, msg)
         return [prb], [msg]
-    url = url_for('attachments', filename=text, _external=True)
+    url = url_for('attachments', filename=text, _external=False)
     if not label:
         label = url
     return [reference(url, label, refuri=url)], []
